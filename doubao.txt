@@ -1,0 +1,151 @@
+计划通过claude code或者cursor或者trae 设计一个程序，输入电子书网站域名之后，阔以结合AI爬虫工具crawl4ai即https://github.com/unclecode/crawl4ai和阅读APP即https://github.com/gedoor/legado，和阅读APP的书源规则要求即https://mgz0227.github.io/The-tutorial-of-Legado/Rule/source.html，生成一个自动爬取网站内容并自动生成书源的程序， 书源的制作参考：https://www.yuque.com/legado/yuan/pe61gy； 已经制作好的书源：https://legado.aoaostar.com/sources/b778fe6b.json；制作书源的视频参考：https://www.bilibili.com/video/BV1V64y1872J/?vd_source=433b4f5c024a903b59ffb4dc6e2dce53   请结合以上 帮忙给出阔以直接拷贝给claude code 或者cursor 或者trae 的精炼的描述 让它可以直接参考生成程序，这里的关键是仔细分析生成书源的步骤，核心是通过AI爬虫工具crawl4ai去按照书源生成步骤去逐步的生成书源，比如网站的基本、搜索、发现、详情页、目录、正文 逐步分析
+
+
+### 开发目标
+基于Crawl4AI（https://github.com/unclecode/crawl4ai）爬虫工具，结合Legado阅读APP（https://github.com/gedoor/legado）的书源规则（https://mgz0227.github.io/The-tutorial-of-Legado/Rule/source.html），开发一个自动化程序：输入电子书网站域名后，自动爬取网站结构/内容，按Legado书源规范生成可直接导入的书源配置（JSON格式），参考书源示例：https://legado.aoaostar.com/sources/b778fe6b.json，书源制作流程参考：https://www.yuque.com/legado/yuan/pe61gy、https://www.bilibili.com/video/BV1V64y1872J/?vd_source=433b4f5c024a903b59ffb4dc6e2dce53。
+### 核心要求
+#### 1. 程序核心流程
+程序需按Legado书源的6大核心模块（基本信息、搜索、发现、详情页、目录、正文），通过Crawl4AI完成自动化分析与配置生成：
+- 步骤1：基础信息采集（Crawl4AI爬取网站根域名，提取网站名称、图标、简介、编码、是否需要登录等）；
+- 步骤2：搜索功能解析（Crawl4AI模拟搜索请求，提取搜索接口/路径、请求方式、参数、结果列表的CSS/XPath规则）；
+- 步骤3：发现页解析（Crawl4AI爬取网站首页/分类页，提取发现页分类列表、轮播、推荐位的CSS/XPath规则）；
+- 步骤4：书籍详情页解析（Crawl4AI爬取任意书籍详情页，提取书名、作者、封面、简介、目录入口的CSS/XPath规则）；
+- 步骤5：目录页解析（Crawl4AI爬取目录页，提取章节名称、章节链接、章节顺序的CSS/XPath规则）；
+- 步骤6：正文页解析（Crawl4AI爬取章节正文页，提取正文内容、上一章/下一章链接的CSS/XPath规则，过滤广告/无关内容）；
+- 步骤7：整合所有规则，生成符合Legado规范的JSON书源文件（包含header、变量、各模块规则、筛选器等）。
+#### 2. 技术栈与工具要求
+- 基于Python开发，核心依赖Crawl4AI（AsyncWebCrawler、URL Seeder、BM25内容过滤、LLM结构化提取）；
+- 支持异步爬取，自动处理JS动态加载页面（Crawl4AI的BrowserConfig配置）；
+- 内置LLM（如GPT/Claude）辅助解析模糊规则（比如通过Crawl4AI提取页面HTML后，调用LLM分析最优CSS/XPath）；
+- 生成的JSON书源需严格匹配Legado规则语法（如规则变量、正则替换、选择器优先级、翻页规则等）；
+- 程序需包含异常处理（如网站反爬、页面结构异常时自动降级为LLM分析）。
+#### 3. 程序交互与输出
+- 命令行交互：输入电子书网站域名（如https://example.com），可选配置LLM API Key；
+- 输出：生成`{域名}_legado_source.json`文件，附带规则验证日志（标注各模块规则的有效性）；
+- 可选功能：自动测试书源（调用Crawl4AI验证搜索/目录/正文爬取是否正常）。
+### 参考规范（关键）
+1. Legado书源核心字段：`bookSourceType`（类型）、`name`（名称）、`url`（域名）、`searchUrl`（搜索规则）、`bookInfo`（详情页规则）、`toc`（目录规则）、`content`（正文规则）、`discovery`（发现页规则）等；
+2. Crawl4AI使用要点：
+   - 配置BrowserConfig处理动态页面（headless模式、viewport、JS执行）；
+   - 使用AsyncUrlSeeder发现网站内URL结构；
+   - 用BM25ContentFilter过滤无关内容，提取核心文本；
+   - 用LLMExtractionStrategy结构化解析页面元素（如提取正文CSS选择器）。
+### 交付物
+1. 完整可运行的Python程序（含依赖清单requirements.txt）；
+2. 注释清晰，关键步骤（如规则提取、LLM调用、JSON生成）附带说明；
+3. 测试示例（如爬取某公开电子书网站生成书源的演示）。
+
+都没有Crawl4Ai这个项目的程序 这个项目怎么调用的呢 在根目录下新增一个文件夹github，然后把https://github.com/unclecode/crawl4ai 这个项目的源文件下载到github文件夹中，然后融合入当前的项目，另外请将https://github.com/gedoor/legado 项目的源文件也下载到github文件夹中，然后详细分析，融合入当前的主项目
+
+python -m src.cli.main https://www.wxdzs.net/
+bookSource  月之暗面 API
+sk-Yg81s0lSwQg5Mi0AKMh3jqBuriXbectTk5KF1ijRamwjM2h0
+
+
+通过crawl4ai爬取电子书网站，制作书源；
+一、基本：输入电子书网站的网址，爬取网站首页，提取核心特征：
+1、书源URL(bookSourceUrl)即网站主域名，用于书源唯一性(注：想要一个源共存，可以在url后面加上任意符号或字符，必填（如http://www.gashuw.com/） ； 
+2、书源名称(bookSourceName)即网站名称，必填（如歌书网） ； 
+3、书源分组(bookSourceGroup)即网站类型用于整理源，选填（如小说、漫画、其他） ； 
+4、登录URL(loginUrl)即用于登录个人账户，选填，如https://www.9txs.com/login.html?jumpurl=%2Fmark.html ； 
+5、书籍URL正则(bookUrlPattern)即添加网址时，用于识别书源，选填，如https://www.piaotian.com/bookinfo/.* ； 
+6、请求头(header)即部分网站访问时使用，选填，如{"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"} ； 
+7、源注释(bookSourceComment)即源备注用于描述该书源的一些问题，选填 ； 
+同时请分析网站网页编码（UTF-8/GBK/GB2312）、是否有反爬特征（验证码/登录/IP限制/动态渲染），不填；
+衔接搜索
+二、基于 Crawl4AI 检测电子书网站搜索功能并抓取搜索地址(searchUrl)：
+检测搜索功能：爬取电子书网站主页，通过 CSS 选择器 / XPath 识别搜索框、搜索按钮等核心元素，判断是否支持搜索；
+模拟人工搜索：若存在搜索功能，通过 Crawl4AI 执行 JavaScript 模拟人工输入随机书名或者作者名、触发搜索操作，点击搜索按钮或者输入回车键，注意添加随机 User-Agent、请求延迟等；
+抓取搜索链接：捕获搜索请求的跳转 URL 或接口链接，或者监听网络请求（page.on("request")），捕获 AJAX/API 形式的搜索接口，并验证链接有效性；
+结果验证：检查搜索结果页是否包含目标关键词，确保链接有效。
+三、搜索(ruleSearch)
+1、搜索地址(searchUrl)，必填
+第三方网站搜索后得到的网址，一般分为post类型（稍微复杂：点击下一页或者电脑审查元素得到字符串，手机通过抓包工具获取到字符串）和get类型（简单：一般搜索关键词能获取到字符串）。
+例如：https://www.ranwen.com/s.php?ie=gbk&q=%B6%BC%CA%D0q=%B6%BC%CA%D0等号后面的就是搜索关键词得到的字符串(以实际情况为准)。
+(1)GET类型
+找到网站搜索框，输入关键字搜索后得到的网址就是搜索地址了。这种URL有关键词的就是get方式（搜索“都市”获取到的字符串一般为“%B6%BC%CA%D0”，需要将搜索得到的字符串替换为“{{key}}”）
+例如：https://www.ranwen.com/s.php?ie=gbk&q=%B6%BC%CA%D0字符串替换为https://www.ranwen.com/s.php?ie=gbk&q={{key}}
+注：搜索下一页，用{{page}}表示页码1,2...
+例如：https://www.wenxuemi.cc/search.php?q={{key}}&p={{page}}
+下一页调试乱码或无内容网站搜索关键词得到的网址为：https://www.52bqg.net/modules/article/search.php?searchkey=%B6%BC%CA%D0
+或者点击下一页为:https://www.52bqg.net/modules/article/search.php?searchkey=%B6%BC%CA%D0&page=2
+我们通过测试会发现直接写为（需要余下内容写完）:https://www.52bqg.net/modules/article/search.php?searchkey={{key}}&page={{page}}调试为乱码或没有内容，这时需要转码，写法为:,{"charset": "gbk"}结合起来的写法为
+https://www.52bqg.net/modules/article/search.php?searchkey={{key}}&page={{page}},{"charset": "gbk"}
+(2)POST类型
+提交格式为：,{"charset": "","method": "POST","body": "","headers": {"User-Agent": ""}}
+·charset 字符编码（一般填写gbk）·body 提交数据（获取到的请求数据）(User-Agent非必填，有时调试源没内容可以尝试将charset 一行删除)
+电脑：用审核元素，刷新下获取到post提交的数据。手机：借用抓包工具，获取到请求的数据。
+例如：https://so.9txs.com/www/,{"method": "POST","body": "searchkey={{key}}"}或者https://www.shuhaiwu.com/modules/article/search.php,{"charset": "gbk","method": "POST","body": "searchkey={{key}}&action=login"
+注意：key为关键字标识，通常形态为{{key}}，运行时会替换为搜索关键字 也可以对key进行加密等操作，如：{{java.base64Encode(key)}} page为关键字标识，通常形态为{{page}}，page的初值为1也可以对page进行计算， 如：{{(page-1)*20}}，有时会遇到第一页没有页数的情况，有两种方法： ① {{page - 1 == 0 ? "": page}} ② <,{{page}}> 支持相对URL
+2、书籍列表规则(bookList)，必填
+查看网页源码或审查元素，定位到搜索结果的内容，如图
+
+获取class：novelslistss下的li标签写法为：class.novelslistss@tag.li
+3、书名规则(name)（以上搜索结果为例）
+写法一：获取class元素文本内容class.s2@text
+写法二：发现多了内容，因为列表下有多个a标签都获取了。（多个标签元素规则：排序规则是从0开始到n，第一个就是0，第二个就是1，以次类推）获取书名，就是第一个a标签文本内容tag.a.0@text
+写法三：可以看到列表下多个span标签都获取了（按照多个标签元素规则）获取书名，就是第二个span标签文本内容tag.span.1@text或tag.span.1@tag.a@text
+4、作者规则(author)
+写法参考书名规则有些获取到获取到多余内容如：作者：唐家三少这时通过正则表达删除，例如：class.s4@text##作者：
+5、分类规则(kind)
+写法参考书名规则和作者规则,如需多个内容共存则使用&＆，如下：class.s1@text&&class.s7@text
+6、字数规则(wordCount)
+写法参考书名规则和作者规则
+7、最新章节规则(lastChapter)
+搜索结果有最新章节的，写法参考书名规则和作者规则非必要：有些搜索无最新章节，详情有最新章节的，则可以通过ajax获取详情也获取到最新章节，我的写法如下（增加搜索时间）tag.a.1@href<js>java.ajax('https://www.biquduu.com(补全书籍网址)'+result)</js>id.info@tag.p.3@a@text(详情页最新章节地址)或者tag.a.1@href<js>java.ajax(result)</js>id.info@tag.p.3@a@text(详情页最新章节地址)
+8、简介规则(intro)
+写法参考书名规则和作者规则
+9、封面规则(coverUrl)
+第一种：搜索结果有图片的，可以直接写，一般为src ，如果遇到src和data-original共存的写data-original以图片在img标签下，且只有一个img标签，如下img@src或者img@data-original
+第二种：搜索结果无图片，且详情页图片有规律的，则可以通过书籍url链接拼接获取到图片链接，我的写法为（不会影响搜索加载时间）class.s2@tag.a@href<js>var id = result.match(/(\d+)\/?$/)[1];var iid = parseInt(id/1000);'https://www.52bqg.net/files/article/image/'+iid+'/'+id+'/'+id+'s.jpg';</js>
+第三种：搜索结果无图片，详情页的图片无规律的，则可以通过ajax加载详情页获取图片，我的写法（增加搜索加载时间）class.col-xs-3@a@href<js>java.ajax('http://ewenxue.org(补全书籍地址)'+result)</js>class.img-thumbnail@srct(详情页图片地址)或者书籍网址完整的写法class.col-xs-3@a@href<js>java.ajax(result)</js>class.img-thumbnail@srct(详情页图片地址)
+
+
+
+10、详情页url规则()
+一般将书名规则的text改为href如tag.a.0@href特殊的书籍网址不在书名标签内的，找到书籍网址的标签，写法一样
+
+
+
+四、详情(ruleBookInfo)
+如图片为例
+
+
+1、预处理规则()
+只能使用正则之AllInOne或者js，正则之AllInOne必须以:开头，js的返回值需要是json对象，例：(function(){ return { a:"圣墟", b:"辰东", c:"玄幻", d:"200万字", e:"第两千章 辰东肾虚", f:"在破败中崛起，在寂灭中复苏。沧海成尘，雷电枯竭...", g:"https://bookcover.yuewen.com/qdbimg/349573/1004608738/300", h:"https://m.qidian.com/book/1004608738" }; })()，此时，书名规则填a，作者规则填b，分类规则填c，字数规则填d，最新章节规则填e，简介规则f，封面规则填g，目录URL规则填h；非必填，可以看到书籍详情内容在的id：maininfo标签下可写为id.maininfo
+2、书名规则(name)，建议填写（有些网站搜书全名跳转到详情页）可以看到书名在h1标签内，父标签为id：info这样有几种写法，分别为h1@text或者id.info@h1@text
+3、作者规则(author)建议填写（参考书名规则）可以看到作者在第一个p标签内，父标签为id：info写法为id.info@tag.p.0@text
+4、分类规则(kind)这个网站有更新时间，我一般把更新时间写在分类规则内，可以看到更新在第3个p标签内，父标签为id：info写法为id.info@tag.p.2@text会多出'更新时间：'几个，用正则后为id.info@tag.p.2@text##更新时间：
+5、字数规则(wordCount)写法和分类相同
+6、最新章节规则(lastChapter)可以看到作者在第4个p标签的a标签内，父标签为id：info写法为id.info@tag.p.3@a@text
+7、简介规则(intro)可以看到书籍简介id：intro标签内，写法为id.intro@text
+8、封面规则(coverUrl)可以看到封面图片在id：fmimg内的子标签img内写法为id.fmimg@img@src
+9、目录URL规则(tocUrl)用于获取书籍目录，书籍详情和目录在同一页面的不需要填写
+五、目录(ruleToc‌‌)
+如图
+
+这种上面多余最新多少章的可不用管
+1、目录列表规则(chapterList)，必填，可以看到目录再id：list标签内，子标签为dd写为id.list@tag.dd，首字符使用负号(-)可使列表反序
+2、章节名称规则(chapterName)，必填，可以看到书名在a标签内，可写为tag.a@text
+3、章节url规则(chapterUrl)，必填，可以看到章节url在a标签内，写为tag.a@href
+4、vip标识(isVip)，选填，当结果为null false 0 ""时为非VIP
+5、更新时间(updateTime)，选填，最新章节的更新时间
+6、目录下一页规则(nextTocUrl)   
+有些目录不在同一个页面，分页的如图，这种下一页和网址同在a标签内可写为text.下一页@href其余则需要定位href标签
+
+
+六、正文(ruleContent)
+
+1、正文规则(content)
+正文图片链接支持修改headers，let options = { "headers": {"User-Agent": "xxxx","Referrer":baseUrl,"Cookie":"aaa=vbbb;"} }; '<img src="'+src+","+JSON.stringify(options)+'">'
+book对象的可用属性 使用方法: 在js中或{{}}中使用book.属性的方式即可获取，如在正文内容后加上##{{book.name+"正文卷"+title}} 可以净化 书名+正文卷+章节名称（如：我是大明星正文卷第二章我爸是豪门总裁） 这一类的字符；在js中或{{}}中使用chapter.属性的方式即可获取，如在正文内容后加上##{{chapter.title+chapter.index}}可以净化 章节标题+序号(如 第二章 天仙下凡2) 这一类的字符
+可以看到正文内容在id：content标签内写法为id.content@html或者id.content@textNodes
+2、正文下一页url规则(nextContentUrl)
+有些网站正文内容分多页显示常见写法有（具体以实际为准）text.下一页@href或者text.下一章@href
+3、webviewjs(webJs)
+用于模拟鼠标点击等操作，必须有返回值（不为空，表示webjs执行成功，否则会无限循环），返回值会用于资源正则或正文中举个栗子，在webJs中执行了getDecode()，使正文部分解密：
+4、资源正则(sourceRegex)
+用于嗅探 一般情况下的无脑教程如下 章节链接后面加 ,{"webView":true}，不要洒敷敷的写成 tag.a@href,{"webView":true}或 .link,{"webView":true}，正确写法如:tag.a@href## ##{"webView":true},{{@@tag.a@href}},{"webView":true},tag.a@href@js:result+',{"webView":true}'等 在有嗅探功能的浏览器（如：via、x浏览器等）中，输入章节链接。注意 千万别带,{"webView":true} 媒体开始播放后使用浏览器的嗅探功能，查看资源的链接 在资源正则里填写资源链接的正则，一般写.*.(mp3|mp4).*这个就可以了 最后在正文填写 <js>result</js>
+5、替换规则
+请参考正则写法
+6、图片样式用于看图片内容，一般填full

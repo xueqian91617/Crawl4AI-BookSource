@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+.env
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Output (constitution: all generated artifacts under systemout/)
+systemout/
+
+# IDE / OS
+.idea/
+.vscode/
+.cursor/
+# Office lock files
+~$*
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Logs / temp
+*.log
+*.tmp
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Crawl4AI
+github/crawl4ai/
+github/legado/
+github/bookSource.json

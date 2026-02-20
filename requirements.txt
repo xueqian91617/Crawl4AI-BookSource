@@ -1,0 +1,7 @@
+# Legado Book Source Generator - dependencies
+# Python 3.11+
+crawl4ai>=0.7.0
+python-dotenv>=1.0.0
+# Optional LLM (uncomment as needed)
+# openai>=1.0.0
+# anthropic>=0.18.0

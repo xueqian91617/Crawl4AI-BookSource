@@ -1,0 +1,37 @@
+[project]
+name = "ai-booksource"
+version = "0.1.0"
+description = "Generate Legado book sources from e-book site URLs using Crawl4AI"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "crawl4ai>=0.7.0",
+]
+
+[project.optional-dependencies]
+llm = ["openai>=1.0.0", "anthropic>=0.18.0"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+select = ["E", "F", "I", "N", "W"]
+ignore = ["E501"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
